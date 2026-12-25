@@ -18,6 +18,8 @@ packages = ["src/earnings_signal"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Project-local temp folder: the system one can be unreadable on Windows.
+addopts = "--basetemp=.pytest_tmp"
 
 [tool.ruff]
 line-length = 100

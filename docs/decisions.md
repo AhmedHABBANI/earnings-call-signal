@@ -29,4 +29,14 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 ## 2026-12-26 — Période et orientation
 - **Choix** : la période commence en 2011 (développement 2011 à 2019, test final 2020 à 2024 inchangé).
 - **Pourquoi** : seulement 63 à 70 % des membres listés ont une conférence dans le trimestre entre 2008 et 2010, contre 75 % en 2011 et plus ensuite.
-- **Orientation** : le projet vise un poste en gestion d'actifs ; la partie portefeuille (contraintes, coûts, comparaison avec et sans signal) est donc centrale.
+- **Orientation** : le projet vise un poste en gestion d'actifs. Le signal (construction et test) et le portefeuille (contraintes, coûts, comparaison avec et sans signal) ont la même importance.
+
+## 2026-12-26 — Source des cours : Tiingo (offre gratuite)
+- **Choix** : cours quotidiens Tiingo, téléchargés par `src/earnings_signal/prices.py`, de 2010 à mi-2025 (une année avant l'étude pour estimer le risque, six mois après pour mesurer les derniers rendements).
+- **Pourquoi** : gratuit et couvre une grande partie des sociétés retirées de la cote. Yahoo Finance n'en servait aucune sur 19 testées.
+- **Univers** : union des deux sources de composition, figées à un commit précis, soit 815 tickers sur 2011-2024. 744 ont des cours, 71 n'en ont pas sous ce ticker (sociétés disparues ou anciens noms).
+- **Couverture par date** : 86 à 89 % des membres en 2011, 92 % en 2015, 94 à 98 % en 2019, 99 % en 2024, selon la source de composition.
+- **Biais restant à publier** : quand un ticker est réattribué, Tiingo ne sert plus que la nouvelle société (SNDK, APC). Des faillites manquent aussi (SIVB, FRC).
+- **Contraintes** : 500 tickers par mois et 50 requêtes par heure ; usage personnel, aucune republication des cours.
+- **Écartés** : Yahoo Finance (sociétés disparues absentes, tickers réattribués). CRSP via WRDS reste préférable si un accès se confirme.
+- **À faire** : contrôler que la série servie correspond bien à la société membre de l'indice, et rattacher les anciens tickers aux nouveaux (FB, ANTM).
