@@ -2,7 +2,7 @@
 
 Does management tone in earnings calls carry information that prices have not yet absorbed, and does it improve a real portfolio once constraints and costs are included?
 
-**Status:** setup. No results yet.
+**Status:** transcripts are parsed and scored with a first dictionary-based tone ([method and checks](docs/signal.md), [data quality](docs/data_quality.md)). The link with returns has not been tested yet.
 
 ## Method
 

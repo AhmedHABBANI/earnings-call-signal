@@ -5,8 +5,17 @@ sentence containing a colon is mistaken for a speaker name. We parse `content` i
 """
 
 import re
-from collections.abc import Iterable
+from collections import deque
+from collections.abc import Callable, Iterable
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+SOURCE = Path("data/raw/transcripts.parquet")
+WORKERS = 6
 
 PREPARED, QA = "prepared", "qa"
 MANAGEMENT, ANALYST, OPERATOR = "management", "analyst", "operator"
@@ -121,3 +130,21 @@ def listed_participants(content: str) -> dict[str, str]:
         elif re.match(r"analysts?$|conference call participants$", t.speaker, re.IGNORECASE):
             roles[ANALYST] = t.text.lower()
     return roles
+
+
+def _map_batch(function: Callable[[dict], dict], batch: pa.RecordBatch) -> list[dict]:
+    return [function(row) for row in batch.to_pylist()]
+
+
+def map_calls(function: Callable[[dict], dict], columns: list[str]) -> list[dict]:
+    """Apply a function to every call, in parallel and in the order of the file."""
+    rows, pending = [], deque()
+    with ProcessPoolExecutor(WORKERS) as pool:
+        for batch in pq.ParquetFile(SOURCE).iter_batches(batch_size=200, columns=columns):
+            pending.append(pool.submit(_map_batch, function, batch))
+            # Keep few batches in flight: the texts do not all fit in memory.
+            if len(pending) > 2 * WORKERS:
+                rows.extend(pending.popleft().result())
+        while pending:
+            rows.extend(pending.popleft().result())
+    return rows

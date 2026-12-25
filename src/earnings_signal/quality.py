@@ -7,13 +7,9 @@ Usage: uv run python -m earnings_signal.quality
 
 import hashlib
 import re
-from collections import deque
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pandas as pd
-import pyarrow as pa
-import pyarrow.parquet as pq
 
 from earnings_signal.transcripts import (
     ANALYST,
@@ -21,13 +17,12 @@ from earnings_signal.transcripts import (
     PREPARED,
     QA,
     listed_participants,
+    map_calls,
     parse,
 )
 
-SOURCE = Path("data/raw/transcripts.parquet")
 OUTPUT = Path("data/interim/calls.parquet")
 COLUMNS = ["symbol", "year", "quarter", "date", "content", "structured_content"]
-WORKERS = 6
 
 
 def _words(text: str) -> int:
@@ -73,22 +68,8 @@ def describe(row: dict) -> dict:
     }
 
 
-def _describe_batch(batch: pa.RecordBatch) -> list[dict]:
-    return [describe(row) for row in batch.to_pylist()]
-
-
 def build() -> pd.DataFrame:
-    batches = pq.ParquetFile(SOURCE).iter_batches(batch_size=200, columns=COLUMNS)
-    rows, pending = [], deque()
-    with ProcessPoolExecutor(WORKERS) as pool:
-        for batch in batches:
-            pending.append(pool.submit(_describe_batch, batch))
-            # Keep few batches in flight: the texts do not all fit in memory.
-            if len(pending) > 2 * WORKERS:
-                rows.extend(pending.popleft().result())
-        while pending:
-            rows.extend(pending.popleft().result())
-    calls = pd.DataFrame(rows)
+    calls = pd.DataFrame(map_calls(describe, COLUMNS))
     calls["date"] = pd.to_datetime(calls["date"])
     return calls
 

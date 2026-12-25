@@ -48,3 +48,9 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Plan du signal, validé** : dictionnaire Loughran-McDonald, FinBERT, puis changement de ton d'une conférence à l'autre ; discours préparé et réponses de la direction notés séparément ; propos des analystes exclus du ton de la direction.
 - **Règle à appliquer** : une conférence dont l'heure est douteuse (minuit, week-end) est traitée comme publiée après la clôture.
 - **Dépendances ajoutées** : `pandas` et `pyarrow`.
+
+## 2026-12-26 — Premier score de ton
+- **Choix** : dictionnaire Loughran-McDonald limité aux mots connus avant 2011, appliqué aux propos de la direction. Définition, contrôles et journal des variantes dans `docs/signal.md`.
+- **Pourquoi** : simple, explicable, sans mémoire de modèle ; les règles ont été fixées à partir des textes, avant de regarder les rendements.
+- **Règle à appliquer** : comparer les entreprises entre elles à une même date, car le niveau moyen du ton varie beaucoup dans le temps.
+- **À trouver** : une source de secteurs qui couvre aussi les anciens membres de l'indice.
