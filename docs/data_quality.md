@@ -31,7 +31,12 @@ We split the raw text ourselves (`transcripts.py`). On a sample of 5,600 calls, 
 
 ## Prices and index membership
 
-See the coverage figures in [decisions.md](decisions.md) (in French). In short, 744 of 815 historical members have prices, and coverage rises from 86-89% of members in 2011 to 99% in 2024.
+See the coverage figures in [decisions.md](decisions.md) (in French). In short, 736 of 815 historical members have prices according to Tiingo's listing, and coverage rises from 85-88% of members in 2011 to 98-99% in 2024. A few listed tickers still return no price (NYX), so the final figure will be slightly lower.
+
+Two traps are handled in `prices.py`:
+
+- **Recycled tickers.** Only the latest holder of a ticker is served, whether a company or an ETF. Former holders are counted as missing.
+- **Frozen prices.** After an acquisition, the last price can be repeated for months with no volume (256 days for Medco, 193 for Allegheny Energy). `load_prices` drops these rows, which would otherwise look like zero returns.
 
 ## Still to do
 

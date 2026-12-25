@@ -61,3 +61,22 @@ def test_api_key_needs_its_name_and_the_error_does_not_leak_it(tmp_path, monkeyp
     with pytest.raises(SystemExit) as error:
         prices.read_api_key(env)
     assert "secret-value" not in str(error.value)
+
+
+def test_ticker_now_used_by_an_etf_is_unavailable():
+    ranges = prices.served_ranges(
+        [
+            listing("EMC", "2023-05-15", "2026-12-25", kind="ETF"),
+            listing("EMC", "1988-12-16", "2016-09-15"),
+        ]
+    )
+    assert "EMC" not in ranges
+
+
+def test_frozen_prices_after_a_delisting_are_dropped(tmp_path):
+    (tmp_path / "MHS.csv").write_text(
+        "date,close,volume\n2012-03-29,70.19,10\n2012-03-30,70.3,0\n"
+        "2012-04-02,70.3,12\n2012-04-03,70.3,0\n2013-04-10,71.71,0\n"
+    )
+    kept = prices.load_prices("MHS", tmp_path)
+    assert [str(d.date()) for d in kept.index] == ["2012-03-29", "2012-03-30", "2012-04-02"]

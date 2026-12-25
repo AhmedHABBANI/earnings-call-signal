@@ -18,6 +18,8 @@ from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
 
+import pandas as pd
+
 RAW = Path("data/raw")
 STUDY_START, STUDY_END = date(2011, 1, 1), date(2024, 12, 31)
 # One extra year for risk estimation, six extra months to measure the last returns.
@@ -69,22 +71,21 @@ def members_from_intervals(rows: Iterable[dict], start: date, end: date) -> set[
 
 
 def served_ranges(rows: Iterable[dict]) -> dict[str, tuple[date, date]]:
-    """Price range actually served per ticker.
+    """Price range actually served per ticker, for US stocks.
 
-    When a ticker has been recycled, Tiingo lists both companies but only serves the
-    most recent one, so only the latest range counts.
+    When a ticker has been recycled, Tiingo lists every holder but only serves the most
+    recent one. A stock whose ticker now belongs to an ETF is therefore unavailable.
     """
-    ranges: dict[str, tuple[date, date]] = {}
+    latest: dict[str, tuple[date, date, bool]] = {}
     for r in rows:
-        if r["assetType"] != "Stock" or r["priceCurrency"] != "USD":
-            continue
         if not r["startDate"] or not r["endDate"]:
             continue
-        found = (date.fromisoformat(r["startDate"]), date.fromisoformat(r["endDate"]))
+        start, end = date.fromisoformat(r["startDate"]), date.fromisoformat(r["endDate"])
+        is_us_stock = r["assetType"] == "Stock" and r["priceCurrency"] == "USD"
         ticker = normalize(r["ticker"])
-        if ticker not in ranges or found[1] > ranges[ticker][1]:
-            ranges[ticker] = found
-    return ranges
+        if ticker not in latest or end > latest[ticker][1]:
+            latest[ticker] = (start, end, is_us_stock)
+    return {t: (start, end) for t, (start, end, is_us_stock) in latest.items() if is_us_stock}
 
 
 def plan(
@@ -159,6 +160,17 @@ def fetch(ticker: str, key: str) -> bytes | None:
         return None
     # Quota messages can come back as plain text with a 200 status.
     raise QuotaReached(body[:200].decode("utf-8", "replace"))
+
+
+def load_prices(ticker: str, folder: Path = RAW / "prices") -> pd.DataFrame:
+    """Read a raw price file, without the frozen prices that follow a delisting.
+
+    After an acquisition, Tiingo can repeat the last price for months with no volume.
+    Kept as is, these rows would look like real days with a zero return.
+    """
+    prices = pd.read_csv(folder / f"{ticker}.csv", parse_dates=["date"], index_col="date")
+    traded = prices.index[prices["volume"] > 0]
+    return prices.loc[: traded[-1]] if len(traded) else prices.iloc[:0]
 
 
 def main() -> None:
