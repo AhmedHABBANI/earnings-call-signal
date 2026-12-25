@@ -40,3 +40,10 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Contraintes** : 500 tickers par mois et 50 requêtes par heure ; usage personnel, aucune republication des cours.
 - **Écartés** : Yahoo Finance (sociétés disparues absentes, tickers réattribués). CRSP via WRDS reste préférable si un accès se confirme.
 - **À faire** : contrôler que la série servie correspond bien à la société membre de l'indice, et rattacher les anciens tickers aux nouveaux (FB, ANTM).
+
+## 2026-12-26 — Transcriptions : découpage et rôles
+- **Choix** : découper nous-mêmes le texte brut (`transcripts.py`) et ignorer le découpage fourni (`structured_content`).
+- **Pourquoi** : le découpage fourni perd plus de 20 % du texte dans 4,6 % des conférences, et 17 % en 2024. Détails dans `docs/data_quality.md`.
+- **Plan du signal, validé** : dictionnaire Loughran-McDonald, FinBERT, puis changement de ton d'une conférence à l'autre ; discours préparé et réponses de la direction notés séparément ; propos des analystes exclus du ton de la direction.
+- **Règle à appliquer** : une conférence dont l'heure est douteuse (minuit, week-end) est traitée comme publiée après la clôture.
+- **Dépendances ajoutées** : `pandas` et `pyarrow`.
