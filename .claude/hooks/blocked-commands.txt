@@ -1,0 +1,7 @@
+# Commandes interdites : une regex étendue (grep -E) par ligne.
+# Les lignes vides et celles commençant par # sont ignorées.
+
+# Réécriture de l'historique distant
+git push.*(--force|[[:space:]]-f([[:space:]]|$))
+# Ajout forcé de fichiers ignorés (données, secrets)
+git add.*(--force|[[:space:]]-f([[:space:]]|$))

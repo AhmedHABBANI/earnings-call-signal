@@ -1,0 +1,22 @@
+# Données : jamais publiées (textes des transcriptions, cours sous licence)
+/data/*
+!/data/README.md
+*.parquet
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+dist/
+
+# Réglages personnels
+.claude/settings.local.json
+.vscode/
