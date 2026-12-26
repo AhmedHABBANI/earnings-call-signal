@@ -63,3 +63,9 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Appartenance à l'indice** : une société est membre si l'une des deux sources la liste ce jour-là. Les deux s'accordent pour environ 96 % des conférences concernées.
 - **Société radiée pendant la mesure** : son rendement et celui de l'indice s'arrêtent à son dernier jour de cotation.
 - **Textes répétés** : une seule ligne par texte, l'action la plus échangée (GOOGL ou GOOG, Exelon plutôt que Pepco).
+
+## 2026-12-26 — FinBERT sur Google Colab
+- **Choix** : `ProsusAI/finbert`, version figée, calculé sur un GPU Colab avec `notebooks/finbert_colab.ipynb`.
+- **Pourquoi** : environ 10 millions de phrases à lire. Le processeur local en traite environ 18 par seconde, soit près d'une semaine.
+- **Dépendances** : `torch` et `transformers` ne sont pas ajoutés au projet, car seul le notebook en a besoin et Colab les fournit.
+- **Licence** : usage non commercial uniquement (CC BY-NC-SA 4.0).

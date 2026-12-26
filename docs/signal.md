@@ -41,6 +41,17 @@ Average tone by quarter in which the call was held:
 - Tone is persistent from one call to the next (correlation 0.71), which should limit portfolio turnover. It also means that the level partly reflects a company's habits, hence the change in tone.
 - The average level moves a lot over time, so companies must be compared with each other at the same date, not across dates.
 
+## Version 2: FinBERT tone
+
+[FinBERT](https://huggingface.co/ProsusAI/finbert) (licence CC BY-NC-SA 4.0, pinned revision) gives each sentence a probability of being positive, negative or neutral.
+
+> tone = average over sentences of (positive probability - negative probability)
+
+- Same speakers and sections as version 1. Sentences under five words are dropped.
+- It reads sentences in context, where the dictionary only counts words.
+- The model was published in 2019 and classifies sentiment without predicting returns. Its training texts overlap the development period, not the final test.
+- Computed on a GPU with [this notebook](../notebooks/finbert_colab.ipynb), which reads the transcripts from Hugging Face and saves only sums per call.
+
 ## Variants log
 
 Every variant is listed here before its returns are examined, including those that fail.
@@ -53,3 +64,9 @@ Every variant is listed here before its returns are examined, including those th
 | 4 | Change in 1 | No |
 | 5 | Change in 2 | No |
 | 6 | Change in 3 | No |
+| 7 | FinBERT tone, all management sentences | No |
+| 8 | FinBERT tone, prepared remarks | No |
+| 9 | FinBERT tone, answers | No |
+| 10 | Change in 7 | No |
+| 11 | Change in 8 | No |
+| 12 | Change in 9 | No |
