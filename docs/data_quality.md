@@ -29,6 +29,25 @@ We split the raw text ourselves (`transcripts.py`). On a sample of 5,600 calls, 
 - Recycled tickers also affect transcripts: a 2008 call filed under APO belongs to another company, before Apollo Global Management was listed.
 - 232 calls are stamped between midnight and 1 a.m. and 338 fall on a weekend. Their time should not be trusted.
 
+### Transcripts suffer from survivorship bias
+
+Among index members with prices, companies that later disappeared rarely have transcripts:
+
+| Members on 30 June | With transcripts and listed prices | Same, among members delisted since | Members delisted since |
+| --- | --- | --- | --- |
+| 2011 | 74% | 22% | 83 |
+| 2013 | 79% | 25% | 75 |
+| 2015 | 82% | 28% | 67 |
+| 2017 | 88% | 41% | 46 |
+| 2019 | 93% | 74% | 31 |
+| 2021 | 95% | 72% | 18 |
+
+Results before 2017 therefore mostly describe companies that survived. This cannot be fixed with this dataset, so results must also be reported by sub-period. The last two columns count companies whose price series ends before 2025; they exclude recycled tickers, so the bias is probably understated.
+
+### The time of day is not reliable
+
+The dataset gives no time zone. In a first sample of 9 companies, trading volume suggests UTC for at least part of the calls. The alignment only uses the day: volume peaks on the day of the call or the next one in 87% of the 209 calls of that sample. This check will be repeated once all prices are available.
+
 ## Prices and index membership
 
 See the coverage figures in [decisions.md](decisions.md) (in French). In short, 736 of 815 historical members have prices according to Tiingo's listing, and coverage rises from 85-88% of members in 2011 to 98-99% in 2024. A few listed tickers still return no price (NYX), so the final figure will be slightly lower.

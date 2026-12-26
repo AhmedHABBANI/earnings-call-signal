@@ -33,6 +33,8 @@ SOURCES = {
     "a91ef88fad5ace83bed1f3452f451247295bcd18/sp_500_historical_components.csv",
     "membership_intervals.csv": f"{_GITHUB}/unliftedq/index-constitution/"
     "d001634798d547be7b51a260dc46fd2562cc9e97/history/sp500.csv",
+    "membership_events.csv": f"{_GITHUB}/unliftedq/index-constitution/"
+    "d001634798d547be7b51a260dc46fd2562cc9e97/event/us.csv",
     "tiingo_tickers.zip": "https://apimedia.tiingo.com/docs/tiingo/daily/supported_tickers.zip",
 }
 
@@ -122,11 +124,15 @@ def _write_once(path: Path, content: bytes) -> None:
     partial.replace(path)
 
 
-def load_sources() -> tuple[set[str], dict[str, tuple[date, date]]]:
+def download_sources() -> None:
     for name, url in SOURCES.items():
         if not (RAW / name).exists():
             with urllib.request.urlopen(url, timeout=60) as response:
                 _write_once(RAW / name, response.read())
+
+
+def load_sources() -> tuple[set[str], dict[str, tuple[date, date]]]:
+    download_sources()
 
     def rows(name: str) -> list[dict]:
         return list(csv.DictReader(io.StringIO((RAW / name).read_text(encoding="utf-8-sig"))))

@@ -24,7 +24,7 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - Sur 801 tickers membres entre 2008 et 2024, 160 n'ont aucune transcription sous ce ticker. Certains sont des changements de nom (FB, ANTM), d'autres de vraies disparitions (Lehman, Washington Mutual, Bear Stearns).
 - `hanshof` liste environ 445 membres en 2008 au lieu de 500 : la source de composition est incomplète. Dernier commit : août 2025.
 - `index-constitution` déclare sa composition du S&P 500 fiable à partir de 2016 seulement (`metadata/indices.csv`).
-- Heures des conférences : concentrées entre 8 h et 12 h, puis 16 h et 17 h, ce qui est compatible avec l'heure de New York. 246 conférences sont enregistrées entre 0 h et 1 h, probablement sans heure réelle.
+- Heures des conférences : concentrées entre 8 h et 12 h, puis 16 h et 17 h, ce qui semblait compatible avec l'heure de New York (corrigé ensuite : voir l'entrée « Alignement »). 246 conférences sont enregistrées entre 0 h et 1 h, probablement sans heure réelle.
 
 ## 2026-12-26 — Période et orientation
 - **Choix** : la période commence en 2011 (développement 2011 à 2019, test final 2020 à 2024 inchangé).
@@ -46,7 +46,7 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Choix** : découper nous-mêmes le texte brut (`transcripts.py`) et ignorer le découpage fourni (`structured_content`).
 - **Pourquoi** : le découpage fourni perd plus de 20 % du texte dans 4,6 % des conférences, et 17 % en 2024. Détails dans `docs/data_quality.md`.
 - **Plan du signal, validé** : dictionnaire Loughran-McDonald, FinBERT, puis changement de ton d'une conférence à l'autre ; discours préparé et réponses de la direction notés séparément ; propos des analystes exclus du ton de la direction.
-- **Règle à appliquer** : une conférence dont l'heure est douteuse (minuit, week-end) est traitée comme publiée après la clôture.
+- **Heure des conférences** : non fiable, donc jamais utilisée (voir l'entrée « Alignement »).
 - **Dépendances ajoutées** : `pandas` et `pyarrow`.
 
 ## 2026-12-26 — Premier score de ton
@@ -54,3 +54,12 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Pourquoi** : simple, explicable, sans mémoire de modèle ; les règles ont été fixées à partir des textes, avant de regarder les rendements.
 - **Règle à appliquer** : comparer les entreprises entre elles à une même date, car le niveau moyen du ton varie beaucoup dans le temps.
 - **À trouver** : une source de secteurs qui couvre aussi les anciens membres de l'indice.
+
+## 2026-12-26 — Alignement des conférences et des cours
+- **Choix** : J est le jour de la conférence, ou la séance suivante. Réaction de la clôture de J-1 à celle de J+1, puis rendement à prédire sur 60 séances à partir de la clôture de J+1 (`events.py`).
+- **Pourquoi 60 séances** : la mesure s'arrête juste avant l'annonce suivante, qui tombe en général 63 séances plus tard.
+- **Heure ignorée** : sur un premier échantillon de 9 sociétés, les volumes suggèrent des heures UTC, au moins en partie. La réaction couvre J et J+1 dans tous les cas.
+- **Test final protégé** : les rendements à partir de 2020 sont masqués par défaut. Les conférences de fin 2019 dont la mesure déborde sur 2020 (474) sont exclues du développement, sinon le krach de mars 2020 y entrerait.
+- **Appartenance à l'indice** : une société est membre si l'une des deux sources la liste ce jour-là. Les deux s'accordent pour environ 96 % des conférences concernées.
+- **Société radiée pendant la mesure** : son rendement et celui de l'indice s'arrêtent à son dernier jour de cotation.
+- **Textes répétés** : une seule ligne par texte, l'action la plus échangée (GOOGL ou GOOG, Exelon plutôt que Pepco).
