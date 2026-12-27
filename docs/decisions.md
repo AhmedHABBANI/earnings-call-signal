@@ -69,3 +69,11 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Pourquoi** : environ 10 millions de phrases à lire. Le processeur local en traite environ 18 par seconde, soit près d'une semaine.
 - **Dépendances** : `torch` et `transformers` ne sont pas ajoutés au projet, car seul le notebook en a besoin et Colab les fournit.
 - **Licence** : usage non commercial uniquement (CC BY-NC-SA 4.0).
+
+## 2026-12-27 — Test du signal
+- **Choix** : comparer les entreprises entre elles dans chaque trimestre (`evaluation.py`). Mesure principale : la corrélation de rang entre le score et le rendement qui suit, une fois la réaction immédiate prise en compte.
+- **Pourquoi** : c'est la question du cadrage, ce que le ton apporte après la réaction. La mesure est fixée avant de voir les vrais rendements.
+- **Validation** : données inventées (`simulation.py`), résultats dans `docs/signal.md`. Le test donne environ 6 % de fausses alertes sans signal, et évite les pièges de la réaction et des secteurs quand on les corrige.
+- **Limite** : avec 35 trimestres, un signal de 0,02 est trouvé environ une fois sur deux, et une fois sur cinq après correction pour 12 variantes.
+- **À décider avant le vrai test** : la variante principale, et les facteurs à corriger en plus (secteur, performance passée, sensibilité au marché, taille).
+- **Dépendance ajoutée** : `scipy`, pour les rangs et la loi de Student.

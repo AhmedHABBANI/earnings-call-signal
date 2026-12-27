@@ -52,6 +52,41 @@ Average tone by quarter in which the call was held:
 - The model was published in 2019 and classifies sentiment without predicting returns. Its training texts overlap the development period, not the final test.
 - Computed on a GPU with [this notebook](../notebooks/finbert_colab.ipynb), which reads the transcripts from Hugging Face and saves only sums per call.
 
+## How the signal is tested
+
+`evaluation.py`, written and checked on invented data before looking at any real return. Companies are only compared with each other within the quarter of their call.
+
+| Measure | Meaning |
+| --- | --- |
+| `ic` | Rank correlation between the score and the return over the 60 sessions after J+1, in excess of the index |
+| `ic_after` (**main measure**) | The same, once the immediate reaction (and sectors, when available) is accounted for |
+| `spread` | Average return of the top fifth of scores minus that of the bottom fifth |
+
+- **Statistics:** computed on quarterly values (35 usable quarters in development), allowing for return windows that overlap the next quarter (Newey-West, one lag).
+- **Many variants:** p-values are corrected for the number of variants tried (Holm).
+- **Stability:** the main measure is repeated by sub-period and by sector.
+- **Not a strategy:** ranking within a quarter uses calls held later in that quarter. The portfolio stage must rank with past calls only.
+
+### Checks on invented data
+
+`uv run python -m earnings_signal.simulation`: 1,000 invented histories per line, 35 quarters, 450 companies. "Found" means a p-value under 5%; "corrected" means under 5% / 12 variants.
+
+| Invented world | Average `ic` | Average `ic_after` | Found with `ic` | Found with `ic_after` | Found, corrected |
+| --- | --- | --- | --- | --- | --- |
+| No signal | 0.000 | 0.000 | 6.2% | 5.8% | 0.5% |
+| Signal of 0.01 | 0.011 | 0.010 | 18% | 18% | 4% |
+| Signal of 0.02 | 0.021 | 0.021 | 55% | 53% | 19% |
+| Signal of 0.03 | 0.031 | 0.031 | 87% | 85% | 52% |
+| Signal of 0.05 | 0.052 | 0.051 | 100% | 100% | 97% |
+| Trap: tone only moves the reaction, which then drifts | 0.017 | 0.000 | 40% | 5.3% | 0.7% |
+| Trap: positive sectors do better, not adjusted | 0.017 | 0.017 | 39% | 40% | 13% |
+| Trap: positive sectors do better, adjusted | 0.017 | 0.000 | 39% | 5.8% | 0.8% |
+
+- With no signal, false alarms stay close to the expected 5%.
+- **A weak signal can be missed:** with a true correlation of 0.02, the test finds it about half the time, and one time in five after correction for 12 variants. A null result will mean "no signal above roughly 0.03 to 0.05", not "no signal".
+- **Uncontrolled factors look like signal:** the sector trap shows it. Tone may also follow past returns, market exposure or company size, which this simulation does not cover.
+- Invented returns are simpler than real ones, so these detection rates are indicative.
+
 ## Variants log
 
 Every variant is listed here before its returns are examined, including those that fail.
