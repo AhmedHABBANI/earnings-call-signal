@@ -117,6 +117,15 @@ Fixed on 2026-12-28, before looking at any return.
 - **Uncontrolled factors look like signal:** the sector trap shows it. Tone may also follow past returns, market exposure or company size, hence the factors listed above. This simulation does not cover them.
 - Invented returns are simpler than real ones, so these detection rates are indicative.
 
+## Running the real test
+
+`uv run python -m earnings_signal.study` applies these rules to the development period, then the [portfolio](portfolio.md), and writes `results/development.md` (aggregates only).
+
+- **It refuses to start** while price files are missing, or while an index member trades so little that its prices probably belong to another company.
+- **The final test stays hidden:** a test changes every price from 2020 on and checks that nothing changes in the calls, scores and returns that the study uses.
+- **By sector:** at least 20 calls per quarter instead of 50, and no sector adjustment. By sub-period: 2011-2013, 2014-2016 and 2017-2019.
+- **Rehearsal:** `uv run python -m earnings_signal.rehearsal` runs the same program on invented files with the format and some known defects of the real ones. Without signal it finds none (correlation -0.006, p = 0.54). With a hidden signal of 0.05 it finds 0.050.
+
 ## Variants log
 
 Every variant is listed here before its returns are examined, including those that fail.

@@ -62,3 +62,12 @@ Two traps are handled in `prices.py`:
 - Match each transcript and each price series to the right company, not only to the ticker.
 - Measure the share of index members with both a transcript and prices, by date.
 - Compare the membership sources with the Wikipedia lists downloaded for the sectors, which may contain members missing from both.
+
+## Prices of the wrong company
+
+Found on 2026-12-28 by looking at prices and volumes only, with 421 to 474 of 737 files downloaded.
+
+- **Recycled tickers:** Tiingo serves the latest holder of a ticker for all dates. For AA, BBT, EP, LSI, SUN, and GAS before December 2011, the prices are those of another company than the index member. They are now ignored (`WRONG_COMPANY` in `prices.py`). For LSI, 14 calls were matched with the returns of a storage company.
+- **How they are found:** `study.py` stops when the typical trading of an index member is under $10 million a day. TIE (Titanium Metals) was checked and is right.
+- **Limit:** another company with large volumes would not be noticed. Company names must be compared once all prices are there.
+- **One company under two tickers:** Dr Pepper is served as DPS and KDP with the same returns. Only one is kept in the portfolio (correlation of daily returns above 0.999). GOOG and GOOGL, two share classes, are both kept.

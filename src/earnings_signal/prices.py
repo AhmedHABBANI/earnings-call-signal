@@ -25,6 +25,16 @@ STUDY_START, STUDY_END = date(2011, 1, 1), date(2024, 12, 31)
 # One extra year for risk estimation, six extra months to measure the last returns.
 PRICE_START, PRICE_END = date(2010, 1, 1), date(2025, 6, 30)
 BENCHMARK = "SPY"
+# Recycled tickers: Tiingo serves the prices of a later company under the ticker of a former
+# index member. Only prices from this date on belong to the member (None: none of them).
+WRONG_COMPANY = {
+    "AA": None,  # Alcoa until its 2016 split, now Howmet; the new Alcoa
+    "BBT": None,  # BB&T, now Truist; the prices are those of a small bank
+    "EP": None,  # El Paso, acquired in 2012; Empire Petroleum
+    "GAS": "2011-12-12",  # Nicor, until AGL Resources bought it and took the ticker
+    "LSI": None,  # LSI Corporation, acquired in 2014; Sovran, later Life Storage
+    "SUN": None,  # Sunoco, acquired in 2012; Sunoco LP
+}
 
 _GITHUB = "https://raw.githubusercontent.com"
 SOURCES = {
@@ -169,23 +179,21 @@ def fetch(ticker: str, key: str) -> bytes | None:
 
 
 def load_prices(ticker: str, folder: Path = RAW / "prices") -> pd.DataFrame:
-    """Read a raw price file, without the frozen prices that follow a delisting.
+    """Read a raw price file, without prices of another company or frozen after a delisting.
 
     After an acquisition, Tiingo can repeat the last price for months with no volume.
     Kept as is, these rows would look like real days with a zero return.
     """
     prices = pd.read_csv(folder / f"{ticker}.csv", parse_dates=["date"], index_col="date")
+    if ticker in WRONG_COMPANY:
+        since = WRONG_COMPANY[ticker]
+        prices = prices.loc[since:] if since else prices.iloc[:0]
     traded = prices.index[prices["volume"] > 0]
     return prices.loc[: traded[-1]] if len(traded) else prices.iloc[:0]
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--max", type=int, default=480, help="symbols to request in this run")
-    parser.add_argument("--pause", type=float, default=75, help="seconds between two requests")
-    args = parser.parse_args()
-
-    key = read_api_key()
+def remaining() -> tuple[list[str], list[str]]:
+    """Tickers still to download, and members without prices at Tiingo."""
     members, ranges = load_sources()
     queue, unavailable = plan(members, ranges, STUDY_START, STUDY_END)
     folder = RAW / "prices"
@@ -195,7 +203,19 @@ def main() -> None:
         for t in [BENCHMARK, *queue]
         if not (folder / f"{t}.csv").exists() and not (folder / f"{t}.empty").exists()
     ]
-    print(f"{len(members)} members, {len(unavailable)} without prices at Tiingo, {len(todo)} to do")
+    return todo, unavailable
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--max", type=int, default=480, help="symbols to request in this run")
+    parser.add_argument("--pause", type=float, default=75, help="seconds between two requests")
+    args = parser.parse_args()
+
+    key = read_api_key()
+    folder = RAW / "prices"
+    todo, unavailable = remaining()
+    print(f"{len(unavailable)} members without prices at Tiingo, {len(todo)} to download")
 
     batch = todo[: args.max]
     for i, ticker in enumerate(batch):

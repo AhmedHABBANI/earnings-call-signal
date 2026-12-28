@@ -98,3 +98,9 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Sans poids d'indice** : l'écart avec l'indice est la moyenne pondérée des écarts des actions, car le portefeuille est toujours investi à 100 %.
 - **Validation** : données inventées (`portfolio_simulation.py`), résultats dans `docs/portfolio.md`. Elle a révélé un modèle de risque trop optimiste, corrigé avant tout usage réel.
 - **Dépendance ajoutée** : `cvxpy`, pour l'optimisation sous contraintes.
+
+## 2026-12-28 — Programme de l'étude réelle
+- **Choix** : `study.py` enchaîne alignement, test du signal et portefeuille sur 2011-2019, sans réglage à l'exécution. Il refuse de démarrer s'il manque des cours.
+- **Répétition** : `rehearsal.py` l'exécute sur des fichiers inventés au même format que les vrais.
+- **Portefeuille de fin 2019** : la réaction aux conférences de fin 2019 est visible (elle précède 2020), mais pas le rendement qui suit.
+- **Fixé avant tout résultat** : sous-périodes de trois ans ; au moins 20 conférences par trimestre pour un résultat par secteur.

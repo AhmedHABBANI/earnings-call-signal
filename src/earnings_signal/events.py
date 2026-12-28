@@ -22,8 +22,9 @@ OUTPUT = Path("data/interim/events.parquet")
 # Stops just before the next quarterly announcement, usually 63 trading days later.
 HORIZON = 60
 FINAL_TEST_START = pd.Timestamp("2020-01-01")
+FORWARD = ["forward", "forward_excess"]
 # Past performance is hidden too: in the final test, it shows the returns of earlier calls.
-RETURNS = ["reaction", "reaction_excess", "forward", "forward_excess", "past_return"]
+RETURNS = ["reaction", "reaction_excess", *FORWARD, "past_return"]
 YEAR, MONTH = 252, 21  # in sessions
 MIN_BETA_DAYS = 120
 
@@ -65,7 +66,13 @@ def place_in_calendar(days: pd.Series, sessions: pd.DatetimeIndex) -> pd.DataFra
     if len(j) and (j.min() < 1 or j.max() + 1 + HORIZON >= len(sessions)):
         raise ValueError("The benchmark does not cover every call and its return window")
     return pd.DataFrame(
-        {"j": j, "session": sessions[j], "window_end": sessions[j + 1 + HORIZON]}, index=days.index
+        {
+            "j": j,
+            "session": sessions[j],
+            "known": sessions[j + 1],
+            "window_end": sessions[j + 1 + HORIZON],
+        },
+        index=days.index,
     )
 
 
@@ -86,15 +93,22 @@ def known_before(j: int, close: np.ndarray, index: np.ndarray) -> dict:
     return {"past_return": past, "beta": beta}
 
 
+def clean_close(stock: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.Series:
+    """Adjusted close on each session.
+
+    A short trading halt keeps the previous price; a delisted stock has no price.
+    """
+    close = stock["adjClose"].reindex(sessions)
+    return close.ffill(limit=5).where(close.bfill().notna())
+
+
 def align(positions: pd.Series, stock: pd.DataFrame, benchmark: pd.DataFrame) -> pd.DataFrame:
     """Measure the reaction and the following return of one stock after each call."""
     sessions = benchmark.index
     quotes = stock.reindex(sessions)
     traded = np.flatnonzero(quotes["adjClose"].notna())
     last = traded[-1] if len(traded) else -1
-    # A short trading halt keeps the previous price; a delisted stock has no price.
-    close = quotes["adjClose"].ffill(limit=5).to_numpy(copy=True)
-    close[last + 1 :] = np.nan
+    close = clean_close(stock, sessions).to_numpy()
     volume = quotes["adjVolume"].to_numpy()
     index = benchmark["adjClose"].to_numpy()
 
@@ -106,7 +120,8 @@ def align(positions: pd.Series, stock: pd.DataFrame, benchmark: pd.DataFrame) ->
             continue
         # When the stock is delisted during the window, both returns stop on its last day.
         end = min(j + 1 + HORIZON, last)
-        usual = np.nanmedian(volume[max(0, j - 21) : j - 1]) if j > 5 else np.nan
+        recent = volume[max(0, j - 21) : j - 1]
+        usual = np.nanmedian(recent) if j > 5 and not np.isnan(recent).all() else np.nan
         reaction, forward = close[j + 1] / close[j - 1] - 1, close[end] / close[j + 1] - 1
         row |= {
             "status": "ok",
@@ -146,8 +161,13 @@ def assign_period(events: pd.DataFrame) -> pd.Series:
 
 
 def hide_final_test(events: pd.DataFrame) -> pd.DataFrame:
+    """Remove every return that uses a price of the final test period.
+
+    The reaction to a call of late 2019 stays: the portfolio of that time could see it.
+    """
     events = events.copy()
-    events.loc[events["period"] != "development", RETURNS] = np.nan
+    events.loc[events["period"] != "development", FORWARD] = np.nan
+    events.loc[events["known"] >= FINAL_TEST_START, RETURNS] = np.nan
     return events
 
 

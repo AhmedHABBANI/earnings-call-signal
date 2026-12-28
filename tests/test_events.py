@@ -48,13 +48,16 @@ def test_final_test_returns_are_hidden_and_overlapping_windows_purged():
     calls = pd.DataFrame(
         {
             "date": pd.to_datetime(["2019-04-20", "2019-11-01", "2020-01-20"]),
+            "known": pd.to_datetime(["2019-04-22", "2019-11-04", "2020-01-21"]),
             "window_end": pd.to_datetime(["2019-07-20", "2020-01-30", "2020-04-20"]),
             **{name: 0.1 for name in events.RETURNS},
         }
     )
     calls["period"] = events.assign_period(calls)
     assert list(calls["period"]) == ["development", "purged", "final_test"]
-    assert list(events.hide_final_test(calls)["forward"].notna()) == [True, False, False]
+    hidden = events.hide_final_test(calls)
+    assert list(hidden["forward"].notna()) == [True, False, False]
+    assert list(hidden["reaction"].notna()) == [True, True, False]
 
 
 def test_repeated_texts_keep_latest_date_or_most_traded_stock():

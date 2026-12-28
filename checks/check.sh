@@ -32,7 +32,6 @@ step "Lint"                 uv run --no-sync ruff check .
 step "Format"               uv run --no-sync ruff format --check .
 step "Tests"                uv run --no-sync pytest -q
 step "Aucune donnée publiée" no_data_published
-# TODO : test d'absence d'anticipation dès que l'alignement par date existe.
 
 echo
 if [ "$FAIL" -eq 0 ]; then

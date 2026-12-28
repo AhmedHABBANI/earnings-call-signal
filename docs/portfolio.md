@@ -46,6 +46,8 @@ Averages over 24 invented histories of nearly nine years, 450 companies. "Gain" 
 
 Tests also check that changing the future never changes past portfolios, that costs are charged on what is traded, and that scores have no effect on the portfolio without signal.
 
+**With the real program:** `study.py` also removes the known factors and sectors from the scores. In the rehearsal without signal, the portfolio with signal lost 2.1% a year (p = 0.03). To tell bad luck from a defect, 24 other histories of 220 companies were replayed twice, with scores as they are and then reversed: average loss of 0.35% (standard error 0.09), against 0.28% of extra costs. No defect found, but one history alone can mislead.
+
 **The cap per stock hardly matters:** moving it from 5% to 10% left the table above unchanged after rounding. On 6 shorter histories per case, with a dispersed index and with three stocks at 6-7% of the index, tracking error was the same under both caps (within 0.01 point). The largest positions stayed near 5%, and positions above 5% never exceeded 8% of the portfolio in total under the 10% cap.
 
 **A defect found this way:** the first risk model planned a tracking error of about 1.2% where the invented portfolio had 1.9%. An optimizer looks for the blind spots of its risk model: it chose the stocks whose shared risk was underestimated by chance. The corrected model is within about 10% on invented data.
