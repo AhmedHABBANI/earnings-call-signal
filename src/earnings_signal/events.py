@@ -16,13 +16,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from earnings_signal import prices
+from earnings_signal import prices, sectors
 
 OUTPUT = Path("data/interim/events.parquet")
 # Stops just before the next quarterly announcement, usually 63 trading days later.
 HORIZON = 60
 FINAL_TEST_START = pd.Timestamp("2020-01-01")
-RETURNS = ["reaction", "reaction_excess", "forward", "forward_excess"]
+# Past performance is hidden too: in the final test, it shows the returns of earlier calls.
+RETURNS = ["reaction", "reaction_excess", "forward", "forward_excess", "past_return"]
+YEAR, MONTH = 252, 21  # in sessions
+MIN_BETA_DAYS = 120
 
 
 def membership_sources(calls: pd.DataFrame) -> pd.Series:
@@ -66,6 +69,23 @@ def place_in_calendar(days: pd.Series, sessions: pd.DatetimeIndex) -> pd.DataFra
     )
 
 
+def known_before(j: int, close: np.ndarray, index: np.ndarray) -> dict:
+    """Describe a stock before the call, with prices up to the close of J-1 only.
+
+    past_return: return over the past year, leaving out the last month as is usual.
+    beta: sensitivity to the index over the past year.
+    """
+    first = max(0, j - YEAR)
+    stock = np.diff(np.log(close[first:j]))
+    market = np.diff(np.log(index[first:j]))
+    seen = ~np.isnan(stock)
+    beta = np.nan
+    if seen.sum() >= MIN_BETA_DAYS:
+        beta = np.cov(stock[seen], market[seen])[0, 1] / market[seen].var(ddof=1)
+    past = close[j - MONTH] / close[j - YEAR] - 1 if j >= YEAR else np.nan
+    return {"past_return": past, "beta": beta}
+
+
 def align(positions: pd.Series, stock: pd.DataFrame, benchmark: pd.DataFrame) -> pd.DataFrame:
     """Measure the reaction and the following return of one stock after each call."""
     sessions = benchmark.index
@@ -98,7 +118,7 @@ def align(positions: pd.Series, stock: pd.DataFrame, benchmark: pd.DataFrame) ->
             "volume_j": volume[j] / usual if usual else np.nan,
             "volume_j1": volume[j + 1] / usual if usual else np.nan,
             "dollar_volume": usual * close[j - 1],
-        }
+        } | known_before(j, close, index)
     return pd.DataFrame(rows, index=positions.index)
 
 
@@ -149,6 +169,8 @@ def build(unlock_final_test: bool = False) -> pd.DataFrame:
             aligned.append(pd.DataFrame({"status": "no_file"}, index=group.index))
     events = drop_repeated_texts(calls.drop(columns="j").join(pd.concat(aligned)))
     events["period"] = assign_period(events)
+    sectors.download()
+    events["sector"] = sectors.assign(events, sectors.add_other_names(sectors.load()))
     return events if unlock_final_test else hide_final_test(events)
 
 

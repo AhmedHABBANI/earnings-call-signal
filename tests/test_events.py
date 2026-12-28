@@ -77,3 +77,18 @@ def test_repeated_texts_keep_latest_date_or_most_traded_stock():
 def test_calendar_must_cover_the_whole_window():
     with pytest.raises(ValueError, match="does not cover"):
         events.place_in_calendar(pd.Series([SESSIONS[100]]), SESSIONS)
+
+
+def test_past_performance_and_beta_ignore_the_call_and_what_follows():
+    rng = np.random.default_rng(0)
+    market = rng.normal(0, 0.01, 400)
+    index = np.exp(np.cumsum(market))
+    close = np.exp(np.cumsum(1.5 * market))
+    j = 300
+    known = events.known_before(j, close, index)
+    assert known["beta"] == pytest.approx(1.5)
+    assert known["past_return"] == pytest.approx(close[j - 21] / close[j - 252] - 1)
+    close[j:] = 1000.0
+    index[j:] = 1.0
+    assert events.known_before(j, close, index) == known
+    assert np.isnan(events.known_before(100, close, index)["past_return"])

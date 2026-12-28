@@ -61,3 +61,4 @@ Two traps are handled in `prices.py`:
 
 - Match each transcript and each price series to the right company, not only to the ticker.
 - Measure the share of index members with both a transcript and prices, by date.
+- Compare the membership sources with the Wikipedia lists downloaded for the sectors, which may contain members missing from both.

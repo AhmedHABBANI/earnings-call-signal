@@ -77,3 +77,15 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Limite** : avec 35 trimestres, un signal de 0,02 est trouvé environ une fois sur deux, et une fois sur cinq après correction pour 12 variantes.
 - **À décider avant le vrai test** : la variante principale, et les facteurs à corriger en plus (secteur, performance passée, sensibilité au marché, taille).
 - **Dépendance ajoutée** : `scipy`, pour les rangs et la loi de Student.
+
+## 2026-12-28 — Hypothèse principale et facteurs, fixés avant tout rendement
+- **Choix, validés par l'utilisateur** : la variante principale est le ton global du dictionnaire, jugée seule au seuil de 5 %. Les 11 autres sont secondaires, avec correction pour leur nombre.
+- **Facteurs corrigés** : réaction immédiate, secteur, performance passée (un an, sans le dernier mois), sensibilité au marché, taille. Définitions dans `docs/signal.md`.
+- **Pourquoi** : une seule hypothèse principale garde plus de chances de détecter un signal faible. Sans ces facteurs, on pourrait prendre pour un effet du ton le fait que l'action montait déjà.
+- **Limite** : la taille est approchée par le volume échangé en dollars, faute de capitalisation historique gratuite.
+
+## 2026-12-28 — Secteurs : anciennes versions de Wikipédia
+- **Choix** : le secteur GICS vient de la liste Wikipédia des membres du S&P 500, dans la version en ligne au début de chaque trimestre (57 versions, `sectors.py`).
+- **Pourquoi** : gratuit, daté, et couvre les sociétés sorties de l'indice depuis. Toutes les conférences de membres ont un secteur.
+- **Changements de ticker** : reliés par l'identifiant de la SEC (CIK) indiqué dans les pages, plus 16 cas renseignés à la main.
+- **Limite** : pages rédigées par des bénévoles. Une société entrée en cours de trimestre prend le secteur de la version suivante.

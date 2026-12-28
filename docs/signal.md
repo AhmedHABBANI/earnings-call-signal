@@ -66,6 +66,22 @@ Checks on the texts alone, before looking at any return (27,275 calls, 9.3 milli
 - **Related to the dictionary, not a copy:** average rank correlation within quarters of 0.69 for the overall tone and 0.55 for its change.
 - Persistence from one call to the next is similar (0.73), as is the link between remarks and answers (0.47).
 
+## Main hypothesis
+
+Fixed on 2026-12-28, before looking at any return.
+
+- **Main variant:** number 1, the dictionary tone over all management words. It is the simplest score and the starting point of the project. It is judged alone, at the 5% level.
+- **Secondary variants:** the 11 others, with p-values corrected for their number (Holm).
+- **Measure:** `ic_after`, once the following factors are accounted for, all known before the return starts:
+
+| Factor | Definition |
+| --- | --- |
+| Immediate reaction | Return from the close of J-1 to the close of J+1, in excess of the index |
+| Sector | GICS sector on the day of the call (`sectors.py`) |
+| Past performance | Return over the past year, leaving out the last month |
+| Market sensitivity | Beta to the index over the past year of daily returns |
+| Size | Median daily dollar volume before the call, for lack of historical market values |
+
 ## How the signal is tested
 
 `evaluation.py`, written and checked on invented data before looking at any real return. Companies are only compared with each other within the quarter of their call.
@@ -73,11 +89,11 @@ Checks on the texts alone, before looking at any return (27,275 calls, 9.3 milli
 | Measure | Meaning |
 | --- | --- |
 | `ic` | Rank correlation between the score and the return over the 60 sessions after J+1, in excess of the index |
-| `ic_after` (**main measure**) | The same, once the immediate reaction (and sectors, when available) is accounted for |
+| `ic_after` (**main measure**) | The same, once the immediate reaction and the other factors above are accounted for |
 | `spread` | Average return of the top fifth of scores minus that of the bottom fifth |
 
 - **Statistics:** computed on quarterly values (35 usable quarters in development), allowing for return windows that overlap the next quarter (Newey-West, one lag).
-- **Many variants:** p-values are corrected for the number of variants tried (Holm).
+- **Many variants:** the p-values of the secondary variants are corrected for their number (Holm).
 - **Stability:** the main measure is repeated by sub-period and by sector.
 - **Not a strategy:** ranking within a quarter uses calls held later in that quarter. The portfolio stage must rank with past calls only.
 
@@ -98,7 +114,7 @@ Checks on the texts alone, before looking at any return (27,275 calls, 9.3 milli
 
 - With no signal, false alarms stay close to the expected 5%.
 - **A weak signal can be missed:** with a true correlation of 0.02, the test finds it about half the time, and one time in five after correction for 12 variants. A null result will mean "no signal above roughly 0.03 to 0.05", not "no signal".
-- **Uncontrolled factors look like signal:** the sector trap shows it. Tone may also follow past returns, market exposure or company size, which this simulation does not cover.
+- **Uncontrolled factors look like signal:** the sector trap shows it. Tone may also follow past returns, market exposure or company size, hence the factors listed above. This simulation does not cover them.
 - Invented returns are simpler than real ones, so these detection rates are indicative.
 
 ## Variants log
