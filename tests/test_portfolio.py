@@ -23,6 +23,13 @@ def test_weights_respect_every_limit():
     assert risk.tracking_error(weights) <= portfolio.MAX_TRACKING_ERROR + 1e-4
 
 
+def test_one_very_attractive_stock_stops_at_the_cap():
+    risk = portfolio.fit_risk(np.random.default_rng(0).normal(0, 0.004, (252, 100)))
+    expected = np.where(np.arange(100) == 0, 1.0, 0.0)
+    weights = portfolio.Optimizer(100, 0.0).solve(expected, risk, np.zeros(100), np.ones(100, bool))
+    assert weights[0] == pytest.approx(0.10, abs=1e-3)
+
+
 def test_impossible_limits_fail_loudly():
     risk = portfolio.fit_risk(np.random.default_rng(0).normal(0, 0.05, (252, 30)))
     with pytest.raises(RuntimeError):

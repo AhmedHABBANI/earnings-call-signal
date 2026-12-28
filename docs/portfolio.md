@@ -4,12 +4,12 @@ The question: does the **same** constrained portfolio do better with the signal 
 
 ## Rules
 
-Approved on 2026-12-28, before looking at any return: tracking error, costs and rebalancing. The others are defaults, also fixed beforehand.
+Approved on 2026-12-28, before looking at any return: tracking error, costs, rebalancing and the 10% cap per stock (first set at 5%). The others are defaults, also fixed beforehand.
 
 | Rule | Value |
 | --- | --- |
 | Stocks | Index members on that day, with at least 120 days of prices over the past year |
-| Weights | Long only, fully invested, at most 5% per stock |
+| Weights | Long only, fully invested, at most 10% per stock |
 | Tracking error against the index | At most 3% a year, as planned by the risk model |
 | Costs | 0.10% of every amount bought or sold, and a run at 0.20% |
 | Rebalancing | Monthly: decided at the close of the last session, traded at the close of the next one |
@@ -46,10 +46,12 @@ Averages over 24 invented histories of nearly nine years, 450 companies. "Gain" 
 
 Tests also check that changing the future never changes past portfolios, that costs are charged on what is traded, and that scores have no effect on the portfolio without signal.
 
+**The cap per stock hardly matters:** moving it from 5% to 10% left the table above unchanged after rounding. On 6 shorter histories per case, with a dispersed index and with three stocks at 6-7% of the index, tracking error was the same under both caps (within 0.01 point). The largest positions stayed near 5%, and positions above 5% never exceeded 8% of the portfolio in total under the 10% cap.
+
 **A defect found this way:** the first risk model planned a tracking error of about 1.2% where the invented portfolio had 1.9%. An optimizer looks for the blind spots of its risk model: it chose the stocks whose shared risk was underestimated by chance. The corrected model is within about 10% on invented data.
 
 ## Known limits
 
-- The size of the index's largest stocks exceeds 5% in recent years, which makes the index harder to follow in the final test period.
+- The optimizer does not know the index weights, so it holds less of the largest stocks than the index does. With three stocks at 6-7% of the index, the portfolio without signal gave them about 10% in total instead of 19.5%, and its tracking error rose from 1.5% to 2.1%. This matters for the final test period, when the index is concentrated.
 - Costs are proportional: no market impact, which is reasonable only for a modest portfolio.
 - Real markets have crises and changing correlations that the invented data do not have. Planned and actual tracking error must be compared again on real data.

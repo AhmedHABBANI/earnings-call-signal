@@ -91,9 +91,10 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Limite** : pages rédigées par des bénévoles. Une société entrée en cours de trimestre prend le secteur de la version suivante.
 
 ## 2026-12-28 — Portefeuille
-- **Choix validés par l'utilisateur** : écart de suivi de 3 % par an au plus, coûts de 0,10 % (essai à 0,20 %), rééquilibrage mensuel.
-- **Réglages par défaut, à confirmer** : achats seulement, investi à 100 %, 5 % au plus par action, décision à la clôture de fin de mois et échange à la clôture suivante. Force supposée du signal : 0,02, jamais ajustée aux résultats.
+- **Choix validés par l'utilisateur** : écart de suivi de 3 % par an au plus, coûts de 0,10 % (essai à 0,20 %), rééquilibrage mensuel, 10 % au plus par action (5 % au départ).
+- **Réglages par défaut, à confirmer** : achats seulement, investi à 100 %, décision à la clôture de fin de mois et échange à la clôture suivante. Force supposée du signal : 0,02, jamais ajustée aux résultats.
 - **Comparaison** : même optimisation avec des rendements attendus nuls (`portfolio.py`, `backtest.py`). La différence ne vient que du signal.
+- **Plafond de 10 %** : proposé pour mieux suivre un indice concentré, mais les essais montrent qu'il ne change presque rien. Le portefeuille détient peu des plus grosses actions parce qu'il ne connaît pas les poids de l'indice.
 - **Sans poids d'indice** : l'écart avec l'indice est la moyenne pondérée des écarts des actions, car le portefeuille est toujours investi à 100 %.
 - **Validation** : données inventées (`portfolio_simulation.py`), résultats dans `docs/portfolio.md`. Elle a révélé un modèle de risque trop optimiste, corrigé avant tout usage réel.
 - **Dépendance ajoutée** : `cvxpy`, pour l'optimisation sous contraintes.

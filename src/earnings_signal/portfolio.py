@@ -1,7 +1,7 @@
 """Choose the weights of a long-only portfolio that follows the index, with or without signal.
 
     maximize   expected excess return - risk aversion / 2 x tracking error^2 - trading costs
-    subject to weights >= 0, sum = 1, weight <= 5%, tracking error <= 3% a year
+    subject to weights >= 0, sum = 1, weight <= 10%, tracking error <= 3% a year
 
 Without signal, expected excess returns are zero: the portfolio only tries to follow the
 index cheaply. Everything else is identical, so the difference measures the signal alone.
@@ -21,7 +21,7 @@ from earnings_signal.events import HORIZON
 
 YEAR = 252
 MAX_TRACKING_ERROR = 0.03
-MAX_WEIGHT = 0.05
+MAX_WEIGHT = 0.10
 # With this value, a manager who earns 0.5 of excess return per unit of tracking error
 # would choose a tracking error close to the 3% limit.
 RISK_AVERSION = 15.0
