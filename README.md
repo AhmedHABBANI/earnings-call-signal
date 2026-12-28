@@ -2,7 +2,11 @@
 
 Does management tone in earnings calls carry information that prices have not yet absorbed, and does it improve a real portfolio once constraints and costs are included?
 
-**Status:** transcripts are parsed and scored with a first dictionary-based tone ([method and checks](docs/signal.md), [data quality](docs/data_quality.md)). The link with returns has not been tested yet.
+**Status:** two tone scores (dictionary and FinBERT) are computed for S&P 500 calls from 2011 to 2024. The signal test and the constrained portfolio are written and checked on invented data. **No score has been compared with real returns yet:** the main hypothesis was fixed first.
+
+- [Signal: definitions, main hypothesis, test and variants log](docs/signal.md)
+- [Portfolio: rules, checks and limits](docs/portfolio.md)
+- [Data quality](docs/data_quality.md)
 
 ## Method
 

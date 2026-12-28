@@ -5,6 +5,7 @@ description = "Does management tone in earnings calls predict stock returns? Fro
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "cvxpy>=1.6",
     "pandas>=3.1.2",
     "pyarrow>=27.0.0",
     "scipy>=1.15",
