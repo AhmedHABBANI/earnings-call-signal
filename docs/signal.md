@@ -51,6 +51,20 @@ Average tone by quarter in which the call was held:
 - It reads sentences in context, where the dictionary only counts words.
 - The model was published in 2019 and classifies sentiment without predicting returns. Its training texts overlap the development period, not the final test.
 - Computed on a GPU with [this notebook](../notebooks/finbert_colab.ipynb), which reads the transcripts from Hugging Face and saves only sums per call.
+- **Too short:** a section under 10 sentences gets no score (about 200 words, as in version 1).
+- `uv run python -m earnings_signal.finbert_tone` turns these sums into scores.
+
+Checks on the texts alone, before looking at any return (27,275 calls, 9.3 million sentences, October 2010 to 2024):
+
+| Quarter | Prepared remarks | Answers |
+| --- | --- | --- |
+| 2020 Q1 | 0.35 | 0.21 |
+| 2020 Q2 | 0.23 | 0.15 |
+| 2021 Q2 | 0.39 | 0.24 |
+
+- Like the dictionary, it falls in spring 2020 and recovers afterwards.
+- **Related to the dictionary, not a copy:** average rank correlation within quarters of 0.69 for the overall tone and 0.55 for its change.
+- Persistence from one call to the next is similar (0.73), as is the link between remarks and answers (0.47).
 
 ## How the signal is tested
 

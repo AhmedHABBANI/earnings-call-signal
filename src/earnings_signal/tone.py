@@ -10,6 +10,7 @@ Usage: uv run python -m earnings_signal.tone
 
 import csv
 import re
+from collections.abc import Iterable
 from functools import partial
 from pathlib import Path
 
@@ -93,7 +94,7 @@ def add_tone(calls: pd.DataFrame) -> pd.DataFrame:
     return calls
 
 
-def add_change(calls: pd.DataFrame) -> pd.DataFrame:
+def add_change(calls: pd.DataFrame, names: Iterable[str] = TONES) -> pd.DataFrame:
     """Add the change in tone since the company's previous quarterly call.
 
     No change is computed when the previous call is not about one quarter earlier, which
@@ -102,7 +103,7 @@ def add_change(calls: pd.DataFrame) -> pd.DataFrame:
     calls = calls.sort_values(["symbol", "date"]).reset_index(drop=True)
     by_company = calls.groupby("symbol")
     is_next_quarter = by_company["date"].diff().dt.days.between(*QUARTER_DAYS)
-    for name in TONES:
+    for name in names:
         change = by_company[f"{name}_tone"].diff()
         calls[f"{name}_change"] = change.where(is_next_quarter)
     return calls
