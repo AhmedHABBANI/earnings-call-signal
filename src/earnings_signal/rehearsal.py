@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from earnings_signal import events, prices, sectors, study
+from earnings_signal import names as tiingo_names
 from earnings_signal.portfolio_simulation import simulate
 
 QUARTERS = 42  # until early 2021, so that the final test period exists and must stay hidden
@@ -69,10 +70,16 @@ def write_files(folder: Path, seed: int, signal: float, companies: int, shock: f
     with zipfile.ZipFile(raw / "tiingo_tickers.zip", "w") as archive:
         archive.writestr("supported_tickers.csv", served.to_csv(index=False))
 
+    known = [
+        {"ticker": t.lower(), "name": f"Company {RENAMED if t == NEW_NAME else t} Inc"}
+        for t in close
+    ]
+    (folder / tiingo_names.SOURCE).write_text(json.dumps(known), encoding="utf-8")
+
     for day in sectors.DATES:
         rows = [
             f"|{{{{NyseSymbol|{NEW_NAME if t == RENAMED and day >= RENAMED_ON else t}}}}}"
-            f" || {sectors.SECTORS[i % 10]} || {i + 1:010}"
+            f" || [[Company {t}]] || {sectors.SECTORS[i % 10]} || {i + 1:010}"
             for i, t in enumerate(names.values())
         ]
         page = '{| class="wikitable"\n|-\n' + "\n|-\n".join(rows) + "\n|}"

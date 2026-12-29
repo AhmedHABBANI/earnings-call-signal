@@ -112,32 +112,37 @@ def download() -> None:
         time.sleep(PAUSE)
 
 
-def parse_page(text: str) -> dict[str, tuple[str, str | None]]:
-    """Read {ticker: (sector, SEC identifier)} from the wikitext of the page."""
-    table = text[text.index("{|") :]
+def parse_page(text: str) -> dict[str, tuple[str, str | None, str | None]]:
+    """Read {ticker: (sector, SEC identifier, company name)} from the wikitext of the page."""
+    table = re.sub(r"<!--.*?-->", "", text[text.index("{|") :], flags=re.DOTALL)
     table = table[: table.index("\n|}")]
-    sectors = {}
+    companies = {}
     for row in re.split(r"\n\|-", table)[1:]:
         ticker = _TICKER.search(row)
-        cells = [c.strip(" []\t\n").lower() for c in re.split(r"\|\||\n\|", row)]
-        sector = next((_SPELLINGS[c] for c in cells if c in _SPELLINGS), None)
+        cells = [c.strip(" []\t\n") for c in re.split(r"\|\||\n\|", row)]
+        sector = next((_SPELLINGS[c.lower()] for c in cells if c.lower() in _SPELLINGS), None)
         if ticker and sector:
             share_class = ticker[2] or ticker[3]
-            name = "-".join(filter(None, [ticker[1], (share_class or "").upper()]))
+            symbol = "-".join(filter(None, [ticker[1], (share_class or "").upper()]))
             identifier = _CIK.search(row)
-            sectors[name] = (sector, identifier and identifier[0])
-    return sectors
+            # The company is in the cell that follows the ticker, except in one version.
+            after = (c.strip(" []{}\t\n") for c in re.split(r"\|\||\n\|", row[ticker.end() :]))
+            name = next(filter(None, after), None)
+            if name and name.startswith("http"):
+                name = None
+            companies[symbol] = (sector, identifier and identifier[0], name)
+    return companies
 
 
 def load() -> pd.DataFrame:
-    """One row per company and version: ticker, sector, cik, listed_on."""
+    """One row per company and version: ticker, sector, cik, name, listed_on."""
     rows = []
     for path in sorted(FOLDER.glob("*.json")):
         revision = json.loads(path.read_text(encoding="utf-8"))["query"]["pages"][0]["revisions"][0]
         page = parse_page(revision["slots"]["main"]["content"])
         day = pd.Timestamp(path.stem)
         rows += [(ticker, *known, day) for ticker, known in page.items()]
-    return pd.DataFrame(rows, columns=["ticker", "sector", "cik", "listed_on"])
+    return pd.DataFrame(rows, columns=["ticker", "sector", "cik", "name", "listed_on"])
 
 
 def add_other_names(listed: pd.DataFrame) -> pd.DataFrame:

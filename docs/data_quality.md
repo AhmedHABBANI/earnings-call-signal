@@ -65,9 +65,12 @@ Two traps are handled in `prices.py`:
 
 ## Prices of the wrong company
 
-Found on 2026-12-28 by looking at prices and volumes only, with 421 to 474 of 737 files downloaded.
+Found on 2026-12-28 and 2026-12-30 by looking at prices, volumes and names only.
 
-- **Recycled tickers:** Tiingo serves the latest holder of a ticker for all dates. For AA, BBT, EP, LSI, SUN, and GAS before December 2011, the prices are those of another company than the index member. They are now ignored (`WRONG_COMPANY` in `prices.py`). For LSI, 14 calls were matched with the returns of a storage company.
-- **How they are found:** `study.py` stops when the typical trading of an index member is under $10 million a day. TIE (Titanium Metals) was checked and is right.
-- **Limit:** another company with large volumes would not be noticed. Company names must be compared once all prices are there.
+- **Recycled tickers:** Tiingo serves the latest holder of a ticker for all dates. For AA, BBT, EP, LSI, SUN, and GAS before December 2011, the prices are those of another company than the index member.
+- **Buyers that took the name they bought:** before the merger, CB has the prices of ACE instead of Chubb, JCI those of Tyco instead of Johnson Controls, AGN those of Actavis instead of Allergan, and IR those of Gardner Denver instead of Ingersoll-Rand. The names match, so only the SEC identifier reveals them.
+- **Effect:** these prices are ignored (`WRONG_COMPANY` in `prices.py`). 37 calls were affected: 14 for LSI, 20 for CB and 3 for JCI. Some CB calls are in fact ACE calls with the right prices; they are dropped too, for simplicity.
+- **How they are found:** `uv run python -m earnings_signal.names` compares Tiingo's company names (one request for all tickers) with the names and SEC identifiers on past Wikipedia pages. 68 tickers were checked by hand and are right. 9 are left (CBG, COH, GCI, HCN, LUK, NYX, WAG, WLP, ZMH): Tiingo gives no usable name, so their price level must be checked once downloaded. `study.py` refuses to start until then.
+- **Second check:** `study.py` also stops when the typical trading of an index member is under $10 million a day. TIE (Titanium Metals) was checked and is right.
+- **Limit:** the pages only give SEC identifiers since 2014. A buyer that took the name it bought before then could go unnoticed.
 - **One company under two tickers:** Dr Pepper is served as DPS and KDP with the same returns. Only one is kept in the portfolio (correlation of daily returns above 0.999). GOOG and GOOGL, two share classes, are both kept.

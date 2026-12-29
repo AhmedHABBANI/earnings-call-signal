@@ -104,3 +104,8 @@ Rapprochement par ticker seulement, sans correction des changements de nom.
 - **Répétition** : `rehearsal.py` l'exécute sur des fichiers inventés au même format que les vrais.
 - **Portefeuille de fin 2019** : la réaction aux conférences de fin 2019 est visible (elle précède 2020), mais pas le rendement qui suit.
 - **Fixé avant tout résultat** : sous-périodes de trois ans ; au moins 20 conférences par trimestre pour un résultat par secteur.
+
+## 2026-12-30 — Contrôle des noms d'entreprises
+- **Choix** : comparer les noms de Tiingo avec les noms et identifiants SEC des anciennes pages Wikipédia (`names.py`). Chaque écart est tranché à la main ; l'étude refuse de démarrer s'il en reste.
+- **Pourquoi** : Tiingo range les cours par ticker. Dix tickers donnaient les cours d'une autre société, dont quatre invisibles par le nom seul.
+- **Piste à essayer en janvier** : demander les cours par identifiant permanent (`permaTicker`), pour retrouver des sociétés disparues. Essai fait avec LSI : refusé pour le nom, non concluant pour les cours (quota).

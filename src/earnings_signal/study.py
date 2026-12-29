@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from earnings_signal import backtest, evaluation, events, prices
+from earnings_signal import backtest, evaluation, events, names, prices
 from earnings_signal.events import FINAL_TEST_START
 
 OUTPUT = Path("results/development.md")
@@ -220,6 +220,9 @@ def run(title: str, workers: int = 1) -> tuple[dict[str, pd.DataFrame], str]:
             f"{len(missing)} price files are still missing: results would be biased. "
             "Run first: uv run python -m earnings_signal.prices"
         )
+    doubtful = names.to_check()
+    if len(doubtful):
+        raise SystemExit(f"Prices that may belong to another company:\n{doubtful.to_string()}")
     events.build().to_parquet(events.OUTPUT)
     calls = load_calls()
     market, to_check = load_market(calls)

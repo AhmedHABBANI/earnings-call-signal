@@ -25,13 +25,18 @@ STUDY_START, STUDY_END = date(2011, 1, 1), date(2024, 12, 31)
 # One extra year for risk estimation, six extra months to measure the last returns.
 PRICE_START, PRICE_END = date(2010, 1, 1), date(2025, 6, 30)
 BENCHMARK = "SPY"
-# Recycled tickers: Tiingo serves the prices of a later company under the ticker of a former
-# index member. Only prices from this date on belong to the member (None: none of them).
+# Tickers taken over by another company, either recycled later or kept by the buyer after a
+# merger. Tiingo serves the prices of the last holder for all dates. Only prices from this date
+# on belong to the index member (None: none of them). `names.py` looks for such cases.
 WRONG_COMPANY = {
     "AA": None,  # Alcoa until its 2016 split, now Howmet; the new Alcoa
+    "AGN": "2015-06-15",  # Allergan, until Actavis bought it and took its name
     "BBT": None,  # BB&T, now Truist; the prices are those of a small bank
+    "CB": "2016-01-15",  # Chubb Corporation, until ACE bought it and took its name
     "EP": None,  # El Paso, acquired in 2012; Empire Petroleum
     "GAS": "2011-12-12",  # Nicor, until AGL Resources bought it and took the ticker
+    "IR": "2020-03-02",  # Ingersoll-Rand, now Trane (TT); Gardner Denver
+    "JCI": "2016-09-06",  # Johnson Controls, until its merger with Tyco, whose prices are served
     "LSI": None,  # LSI Corporation, acquired in 2014; Sovran, later Life Storage
     "SUN": None,  # Sunoco, acquired in 2012; Sunoco LP
 }

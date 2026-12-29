@@ -29,10 +29,12 @@ NEW_PAGE = """{| class="wikitable sortable" id="constituents"
 def test_pages_of_all_ages_are_read():
     # An unknown sector name is left out rather than guessed.
     assert sectors.parse_page(OLD_PAGE) == {
-        "MMM": ("Industrials", None),
-        "BRK-B": ("Financials", None),
+        "MMM": ("Industrials", None, "3M Co"),
+        "BRK-B": ("Financials", None, "Berkshire Hathaway"),
     }
-    assert sectors.parse_page(NEW_PAGE) == {"BRK-B": ("Financials", "0001067983")}
+    assert sectors.parse_page(NEW_PAGE) == {
+        "BRK-B": ("Financials", "0001067983", "Berkshire Hathaway")
+    }
 
 
 def listed(*rows):
